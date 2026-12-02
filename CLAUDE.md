@@ -46,11 +46,23 @@ links a follow-up GitHub issue (ESLint warns when a disable is no longer needed)
 ### Database
 
 ```bash
-npm run setup            # Reset database and run seed (prisma migrate dev + seed)
+npm run generate         # Generate the Prisma client into generated/ (gitignored)
+npm run setup            # Reset database and run seed (prisma migrate dev + generate + seed)
 npx prisma migrate dev   # Create and apply new migration
 npx prisma db seed       # Seed database with test data
 npx prisma studio        # Open Prisma Studio UI
 ```
+
+Prisma 7 does not generate the client on `npm install`, so run `npm run generate` after installing, after pulling
+a schema change, and after editing `prisma/schema.prisma` (`npm run dev` and `npm run validate` do it for you). The
+client is imported by relative path (`../generated/prisma/client`), and the CLI is configured in `prisma.config.ts`.
+
+The app talks to SQLite through the `better-sqlite3` driver adapter (`app/db.server.ts`). Two things to know:
+
+- `DATABASE_URL` is `file:./prisma/data.db`, relative to the repo root, with no `?query` suffix. The adapter treats
+  anything after the path as part of the filename and silently opens a new empty database.
+- Dates are stored as integer epoch milliseconds, which is what Prisma 5 wrote, via `timestampFormat: "unixepoch-ms"`.
+  Do not change it on an existing database: the adapter's default (ISO text) would mix two formats in one column.
 
 ## Library Usage Guidelines
 
