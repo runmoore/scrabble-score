@@ -6,8 +6,14 @@ import {
   type RankedGame,
 } from "~/game-utils";
 
-import type { Game, Player, User } from "@prisma/client";
-export type { Game, GameType, Player, User, Score } from "@prisma/client";
+import type { Game, Player, User } from "../../generated/prisma/client";
+export type {
+  Game,
+  GameType,
+  Player,
+  User,
+  Score,
+} from "../../generated/prisma/client";
 
 export async function getGame({
   id,
